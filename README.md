@@ -19,3 +19,7 @@ Static site, no build step: serve the folder from any web host (GitHub Pages wor
 - three.js (MIT)
 
 Not affiliated with or endorsed by the NFL, the NFLPA or any team.
+
+## License
+
+The game's own code is under the MIT License (see `LICENSE`). Fonts, three.js, the data and the texture keep their own terms: see `THIRD_PARTY_NOTICES.md`.
