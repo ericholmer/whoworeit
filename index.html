@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Wore It? Gridiron</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="description" content="Rip a daily pack of blank NFL jerseys and name who wore each number. The deeper the cut, the bigger the score."><meta name="theme-color" content="#0d1520">
+<style>
+/* VOICE: Friday-night lights in the equipment room: playful, a little nerdy about football
+   IDEA: rip a pack of blank practice jerseys; name a player who wore the number and the jersey takes on his team's colours
+   COLOUR and TYPE: night-sky navy, turf green, chalk white, pylon orange; College Slab and Bou College for jersey lettering, Barlow Condensed for UI caps, Atkinson Hyperlegible for reading
+   LAYOUT: one screen at a time: title, pack, guessing table, my jerseys */
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(fonts/bc700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(fonts/bc800.woff2) format("woff2")}
+@font-face{font-family:"Bou College";src:url(fonts/bou-college.woff2) format("woff2")}
+@font-face{font-family:"College Slab";src:url(fonts/college-slab.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#0d1520;--ink:#f4f1e8;--dim:#a9b4c2;--navy:#121d2c;--navy2:#1b2b40;--turf:#2c6b39;--orange:#ff7a1a;--orange2:#c45508;--line:#2c3a4e;--good:#5fe08f;--bad:#ff8f7d;--gold:#ffcf4a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a3c55 0,#142033 45%,#0b111b 100%) fixed #0d1520;color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",Verdana,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;-webkit-user-select:none;user-select:none}
+h1,h2,h3,.cap{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.03em;margin:0;line-height:1.05}
+h2{font-size:30px}h3{font-size:22px}
+p{margin:0 0 10px}
+a{color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:21px;min-height:48px;padding:6px 18px;border-radius:12px;border:2px solid var(--orange2);background:linear-gradient(#ffa25c,#ff7a1a);color:#2a1100;box-shadow:0 3px 0 #7a3402}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a3402}
+.btn.alt{background:var(--navy2);color:var(--ink);border-color:#41597a;box-shadow:0 3px 0 #08101c}
+.btn.sm{font-size:17px;min-height:44px;padding:4px 12px}
+.btn[disabled]{opacity:.45}
+button:focus-visible,input:focus-visible,.cd:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.scr{display:none;flex:1;flex-direction:column;min-height:0}
+.scr.on{display:flex}
+.top{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.top .cap{font-size:22px;margin-right:auto}
+.top small{color:var(--dim);font-size:15px}
+/* title */
+#sTitle{align-items:center;justify-content:center;gap:14px;padding:18px 16px 22px;text-align:center;overflow:auto;
+  background:radial-gradient(ellipse 70% 55% at 50% 40%,#0000 0,#0b111bcc 70%,#0b111b 100%),repeating-linear-gradient(90deg,#0000 0 calc(10% - 3px),#ffffff26 calc(10% - 3px) 10%),linear-gradient(#2d6e3a,#1f5029)}
+.logo{font-family:"College Slab",serif;font-size:clamp(46px,12vw,92px);line-height:.92;color:#fff;text-shadow:0 4px 0 var(--orange2),0 10px 24px #000c;letter-spacing:.01em}
+.logo small{display:block;font-family:"Bou College",serif;font-size:.42em;letter-spacing:.12em;color:var(--gold);text-shadow:0 3px 0 #0008;margin-top:10px}
+.tag{font-size:18px;max-width:28em;margin:0;text-shadow:0 2px 6px #000}
+.menu{display:flex;flex-direction:column;gap:10px;width:min(100%,340px)}
+.menu .btn{width:100%}
+.menu .row{display:flex;gap:10px}.menu .row .btn{flex:1}
+#todayNote{font-size:15px;color:var(--dim);min-height:1.4em;margin:0}
+/* pack */
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.foot p{flex:1 1 200px;margin:0;font-size:18px}
+/* guessing */
+#sGuess{overflow:auto}
+#sGuess .top{position:sticky;top:0;z-index:4;background:#121d2cf2;backdrop-filter:blur(6px)}
+#gWrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 14px 20px;width:100%;max-width:560px;margin:0 auto}
+@media (min-width:760px) and (min-height:560px){#gWrap{flex-direction:row;align-items:flex-start;max-width:900px;gap:26px;padding-top:24px}#gSide{flex:1}}
+#flip{--cw:min(64vw,300px,calc((100dvh - 330px)/1.377));width:var(--cw);aspect-ratio:823/1133;position:relative;perspective:1400px;flex:none}
+@media (min-width:760px) and (min-height:560px){#flip{--cw:min(40vw,340px,calc((100dvh - 120px)/1.377))}}
+#flipIn{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+#flip.turn #flipIn{transform:rotateY(180deg)}
+#flipIn>.cd{position:absolute;inset:0;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#flipIn>.cd.b{transform:rotateY(180deg)}
+#flip.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#gSide{width:100%;display:flex;flex-direction:column;gap:10px}
+#gMsg{min-height:50px;font-size:18px;font-weight:700}
+#gMsg.good{color:var(--good)}#gMsg.bad{color:var(--bad)}
+#gMsg small{display:block;font-weight:400;color:var(--dim);font-size:15px;margin-top:2px}
+.downs{display:flex;gap:8px;align-items:center;font:800 16px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.downs i{width:30px;height:12px;border-radius:6px;background:#ffffff22;border:1px solid #ffffff44}
+.downs i.on{background:var(--orange);border-color:var(--orange)}
+.downs i.used{background:#ff8f7d55;border-color:var(--bad)}
+.ac{position:relative}
+#gIn{width:100%;font:700 20px "Atkinson Hyperlegible",sans-serif;padding:12px 14px;border-radius:12px;border:2px solid #41597a;background:#0b1320;color:var(--ink);-webkit-user-select:text;user-select:text}
+#gIn::placeholder{color:#7d8a9c}
+#gList{position:absolute;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:#162436;border:2px solid #41597a;border-radius:12px;z-index:5;box-shadow:0 12px 24px #000a;max-height:min(46vh,320px);overflow:auto}
+#gList li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:18px}
+#gList li[aria-selected=true],#gList li:hover{background:#2a4262}
+#gList b{color:var(--gold);font-weight:700}
+.gBtns{display:flex;gap:10px;flex-wrap:wrap}
+.gBtns .btn:first-child{flex:1}
+#gScore{font:800 20px "Barlow Condensed",sans-serif;letter-spacing:.05em}
+/* cards */
+.cd{position:relative;width:var(--cw,120px);aspect-ratio:823/1133;padding:0;border:0;background:#0b1024;border-radius:4.3%/3.1%;overflow:hidden;box-shadow:0 6px 14px #000a;flex:none;display:block}
+.cd img{width:100%;height:100%;display:block;pointer-events:none}
+.cd.fin1::after,.cd.fin2::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.cd.fin1::after{background:linear-gradient(115deg,transparent 36%,#fff9 49%,transparent 61%);background-size:260% 100%;mix-blend-mode:overlay;animation:sheen 3s linear infinite}
+.cd.fin2::after{background:repeating-linear-gradient(115deg,#ff4d6d 0,#ffd34d 8%,#5dfc8a 16%,#4dd2ff 24%,#b06bff 32%,#ff4d6d 40%);background-size:300% 300%;mix-blend-mode:color-dodge;opacity:.42;animation:holo 5s linear infinite}
+@keyframes sheen{from{background-position:130% 0}to{background-position:-70% 0}}
+@keyframes holo{from{background-position:0 0}to{background-position:100% 100%}}
+.chip{display:inline-block;font:800 15px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:99px;background:#33425a;color:#fff;white-space:nowrap}
+.chip.f1{background:linear-gradient(110deg,#cfd6e6,#fff,#aab3c9);color:#1b2233}
+.chip.f2{background:linear-gradient(110deg,#ff7a93,#ffd86b,#7dfca8,#74dcff,#c39bff);color:#1b1022}
+/* overlays */
+.ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:12px;z-index:20}
+.ov.on{display:flex}
+.win{background:linear-gradient(var(--navy2),var(--navy));border:3px solid #41597a;border-radius:18px;max-width:600px;width:100%;max-height:100%;overflow:auto;padding:16px;box-shadow:0 20px 50px #000c;-webkit-user-select:text;user-select:text}
+.win h2{color:var(--gold);margin-bottom:8px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+#endCards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0;--cw:100%}
+#endCards .ec{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+#endCards .ec b{font:800 18px/1 "Barlow Condensed",sans-serif}
+#endCards .ec small{font-size:12px;color:var(--dim);line-height:1.15}
+#endTotal{font:800 44px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+#endTotal span{font-size:.5em;color:var(--dim)}
+#shareTxt{white-space:pre-wrap;font:15px/1.4 ui-monospace,Menlo,monospace;background:#0006;border-radius:10px;padding:10px 12px;margin:8px 0}
+/* card view */
+#cv{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+#cvFront{--cw:min(78vw,320px,calc((100dvh - 190px)/1.377))}
+#cvFront .cd{width:var(--cw)}
+#cvTxt{max-width:340px;text-align:center;color:var(--dim);font-size:15px}
+/* binder */
+#sBinder{overflow:auto}
+#binGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;padding:12px;--cw:100%}
+#binGrid .cd{width:100%}
+.empty{width:100%;aspect-ratio:823/1133;border-radius:4.3%/3.1%;background:#0006;display:flex;align-items:center;justify-content:center;font:28px "Bou College",serif;color:#5d6b80;border:2px dashed #34445c}
+.bc{display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:3px;padding:0;border:0;background:none}
+.bc small{font-size:12px;color:var(--dim);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:700px){#binGrid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}}
+@media (prefers-reduced-motion:reduce){.cd::after{animation:none!important}#flipIn{transition:none}#flip.shake{animation:none}}
+h1,h2,h3,.tag,.cap,.btn,.chip{text-wrap:balance}
+p,li,small,#gMsg,#phint{text-wrap:pretty}
+.nw,.btn.sm{white-space:nowrap}
+</style>
+</head>
+<body>
+
+<section class="scr on" id="sTitle">
+  <h1 class="logo">Who Wore It?<small>Gridiron</small></h1>
+  <p class="tag">Rip a pack of blank jerseys. Name a player who wore each number. The deeper the cut, the bigger the score.</p>
+  <div class="menu">
+    <button class="btn" id="bToday">Rip today's pack</button>
+    <p id="todayNote"></p>
+    <button class="btn alt" id="bPractice">Practice pack</button>
+    <div class="row"><button class="btn alt sm" id="bBinder">My jerseys</button><button class="btn alt sm" id="bHow">How to play</button></div>
+    <button class="btn alt sm" id="bSound">Sound: on</button>
+  </div>
+</section>
+
+<section class="scr" id="sPack">
+  <div class="top"><span class="cap" id="packTitle">Today's pack</span><button class="btn alt sm" data-home>Home</button></div>
+  <div id="stage"><canvas id="gl" tabindex="0" aria-label="Card pack. Press Enter to rip it open and flip the cards."></canvas></div>
+  <div class="foot"><p id="phint" aria-live="polite"></p><button class="btn alt sm" id="bRip">Rip it for me</button><button class="btn alt sm" id="bAll" hidden>Show all</button><button class="btn" id="bGo" hidden>Start guessing ▶</button></div>
+</section>
+
+<section class="scr" id="sGuess">
+  <div class="top"><span class="cap" id="gTitle">Card 1 of 5</span><span id="gScore">0 pts</span><button class="btn alt sm" data-home>Home</button></div>
+  <div id="gWrap">
+    <div id="flip"><div id="flipIn"><div class="cd a"><img id="gFront" alt=""></div><div class="cd b" id="gBackCd"><img id="gBack" alt=""></div></div></div>
+    <div id="gSide">
+      <div class="downs" aria-label="Guesses left"><span id="downTxt">1st down</span><i></i><i></i><i></i></div>
+      <div id="gMsg" aria-live="polite"></div>
+      <form id="gForm" class="ac" autocomplete="off">
+        <label for="gIn" class="cap" style="display:block;font-size:18px;margin-bottom:6px" id="gLabel">Who wore #12?</label>
+        <input id="gIn" type="text" placeholder="Start typing a player's name" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gList" spellcheck="false" autocapitalize="words" enterkeyhint="go">
+        <ul id="gList" role="listbox" hidden></ul>
+      </form>
+      <div class="gBtns" id="gAsk"><button class="btn" id="bGuess">Guess</button><button class="btn alt" id="bPunt">Punt</button></div>
+      <div class="gBtns" id="gNext" hidden><button class="btn" id="bNext">Next card ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="scr" id="sBinder">
+  <div class="top"><span class="cap" id="binTitle">My jerseys</span><button class="btn alt sm" data-home>Home</button></div>
+  <p style="padding:10px 14px 0;margin:0;color:var(--dim);font-size:15px">Your best jersey for every number from 0 to 99. Fill the whole rack!</p>
+  <div id="binGrid"></div>
+</section>
+
+<div class="ov" id="ovEnd"><div class="win"><h2 id="endT">Pack complete!</h2><div id="endTotal"></div><div id="endCards"></div><div id="shareTxt"></div>
+  <div class="acts"><button class="btn alt sm" id="endShow">Show them off</button><button class="btn alt sm" id="endBin">My jerseys</button><button class="btn alt sm" id="endHome">Home</button><button class="btn" id="endShare">Share</button></div></div></div>
+<div class="ov" id="ovCard"><div id="cv"><div id="cvFront"></div><p id="cvTxt"></p><button class="btn alt" id="cvClose">Close</button></div></div>
+<div class="ov" id="ovHow"><div class="win"><h2>How to play</h2>
+  <p>Every day there's a new pack of five blank jerseys. Each one shows only a number.</p>
+  <p>Name any NFL player who wore that number. Pick him from the list as you type. Get it right and the jersey takes on his team's colours.</p>
+  <p><b>Points come from rarity.</b> Every player who wore a number is ranked by how many games he played in it. Tom Brady in #12 is worth 1 point. A guy who played two games in #12 is worth almost 100. Deep cuts score Shiny and Rainbow foil.</p>
+  <p>You get three downs per jersey. Miss three times and it's a turnover on downs. Or punt if you're stumped.</p>
+  <p>Practice packs are unlimited and don't count toward the daily score. Both kinds fill your rack of jerseys.</p>
+  <h3 style="margin-top:14px">The fine print</h3>
+  <p style="font-size:15px;color:var(--dim)">Covers seasons from <span id="howFrom"></span> to <span id="howTo"></span>, since earlier jersey numbers aren't in the free records. Games played come from game-by-game stats, which start in 1999. For the 1996 to 1998 seasons, and for offensive linemen (who rarely show up in the stats), games are estimated at 12 per season and marked with a "~".</p>
+  <p style="font-size:15px;color:var(--dim)">Roster and stats data from <a href="https://github.com/nflverse" target="_blank" rel="noopener">nflverse</a>. Mesh texture by Engin Akyurt on Pexels. Fonts: Bou College by Bou Fonts, College Slab by Matthew Welch and Immature Dawn, Barlow Condensed and Atkinson Hyperlegible. Not affiliated with or endorsed by the NFL or any team.</p>
+  <div class="acts"><button class="btn alt sm" id="bReset">Erase my jerseys</button><button class="btn" id="howClose">Close</button></div></div></div>
+
+<script src="lib/three.min.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const FIN=['Standard','Shiny','Rainbow'];
+const finOf=p=>p>=90?2:p>=60?1:0;
+
+/* ---------- data ---------- */
+const key=s=>s.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g,'').replace(/[^a-z]/g,'');
+const fold=s=>s.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z' -]/g,'').replace(/\s+/g,' ').trim();
+const NKEY=NAMES.map(key),NFOLD=NAMES.map(fold),BYKEY=new Map();NKEY.forEach((k,i)=>{if(!BYKEY.has(k))BYKEY.set(k,[]);BYKEY.get(k).push(i)});
+const NUMS=Object.keys(D).map(Number).sort((a,b)=>a-b);
+const E=(n,i)=>{const e=D[n][i];return{n,i,ni:e[0],name:NAMES[e[0]],team:e[1],teams:e[2].split('/'),from:e[3],to:e[4],games:e[5],pts:e[6],pos:e[7],est:!!e[8]}};
+const years=e=>e.from==e.to?String(e.from):e.from+'–'+(Math.floor(e.from/100)==Math.floor(e.to/100)?String(e.to).slice(2):e.to);
+
+/* ---------- save ---------- */
+let S={jer:{},days:{},snd:1};
+try{const j=JSON.parse(localStorage.getItem('wore-v1'));if(j&&j.jer)S=Object.assign(S,j)}catch(e){}
+const save=()=>{try{localStorage.setItem('wore-v1',JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const niceDate=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+
+/* ---------- picking numbers ---------- */
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+// one easy number (lots of players wore it), three middling, and a hard one last: the chase card
+function pickNums(r){const by=[...NUMS].sort((a,b)=>D[b].length-D[a].length||a-b),t=Math.floor(by.length/3);
+  const take=(pool,k)=>{const p=[...pool],o=[];while(o.length<k)o.push(p.splice(Math.floor(r()*p.length),1)[0]);return o};
+  const mid=take(by.slice(t,by.length-t),3).sort((a,b)=>D[b].length-D[a].length);
+  return[...take(by.slice(0,t),1),...mid,...take(by.slice(by.length-t),1)]}
+
+/* ---------- sound ---------- */
+let ac,ripGain;
+function audio(){if(ac||!S.snd)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();
+  const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=3200;f.Q.value=.6;
+  ripGain=ac.createGain();ripGain.gain.value=0;s.connect(f).connect(ripGain).connect(ac.destination);s.start()}catch(e){ac=null}}
+function crinkle(v){if(ac&&ripGain)ripGain.gain.setTargetAtTime(S.snd?clamp(v,0,.5):0,ac.currentTime,.03)}
+function beep(f,t,dur,type){if(!ac||!S.snd)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(.15,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+dur);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+dur)}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+const sfx={rip(){crinkle(.5);setTimeout(()=>crinkle(0),160);buzz(40)},flip(){beep(520,0,.09);beep(780,.07,.12)},deal(){[523,659,784].forEach((f,i)=>beep(f,.25+i*.12,.2,'square'))},
+  good(){[659,784,1047].forEach((f,i)=>beep(f,i*.09,.18))},bad(){beep(220,0,.2,'sawtooth');beep(175,.16,.28,'sawtooth')},shiny(n){for(let i=0;i<3+n*3;i++)beep(1200+i*180,.1+i*.06,.12,'sine')},
+  whistle(){beep(2200,0,.18,'sine');beep(2400,.2,.35,'sine')}};
+
+/* ---------- card artwork (all drawn in code) ---------- */
+const CWp=823,CHp=1133,RATIO=CHp/CWp;
+const UI='"Atkinson Hyperlegible",Verdana,sans-serif',TF='"Barlow Condensed","Arial Narrow",sans-serif',NUMF='"Bou College",Impact,sans-serif',NAMEF='"College Slab",Georgia,serif';
+function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+const MESH=new Image();const meshReady=new Promise(r=>{MESH.onload=r;MESH.onerror=r});MESH.src='art/mesh.webp';
+const hex=h=>{h=h.replace('#','');if(h.length==3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
+const lum=h=>{const[r,g,b]=hex(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function kit(team){const t=TEAMS[team]||['','#555555','#dddddd'];let body=t[1],trim=t[2];
+  let num=contrast(body,'#ffffff')>=2.4?'#ffffff':(contrast(body,trim)>=2.4?trim:'#111111');
+  let out=trim;if(contrast(out,num)<1.5||contrast(out,body)<1.25)out=num=='#ffffff'?'#111111':'#ffffff';
+  if(out==num)out=body;return{body,trim,num,out,name:t[0]}}
+// jersey seen from the back, centred at x=411
+function jerseyPath(g){const X=411,T=96;g.beginPath();
+  g.moveTo(X-92,T);g.quadraticCurveTo(X,T+30,X+92,T);
+  g.lineTo(X+232,T+34);g.quadraticCurveTo(X+300,T+70,X+338,T+168);g.lineTo(X+262,T+262);g.quadraticCurveTo(X+236,T+232,X+214,T+212);
+  g.lineTo(X+224,T+640);g.quadraticCurveTo(X,T+682,X-224,T+640);
+  g.lineTo(X-214,T+212);g.quadraticCurveTo(X-236,T+232,X-262,T+262);g.lineTo(X-338,T+168);g.quadraticCurveTo(X-300,T+70,X-232,T+34);g.closePath()}
+function sleeveStripes(g,col){const X=411,T=96;g.fillStyle=col;
+  [[1],[-1]].forEach(([s])=>{g.save();const cx=X+s*300,cy=T+215,ang=Math.atan2(94,s*-76);g.translate(cx,cy);g.rotate(ang+Math.PI/2);
+    g.fillRect(-120,-44,240,16);g.fillRect(-120,-18,240,16);g.restore()})}
+function fitFont(g,txt,font,size,maxW,wt){wt=wt?wt+' ':'';g.font=wt+size+'px '+font;let w=g.measureText(txt).width;if(w>maxW){size*=maxW/w;g.font=wt+size+'px '+font}return size}
+function arcText(g,txt,cx,cy,R,size){const ws=[...txt].map(ch=>g.measureText(ch).width),sp=size*.06,tot=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);let a=-tot/2/R;
+  [...txt].forEach((ch,i)=>{const m=a+ws[i]/2/R;g.save();g.translate(cx+R*Math.sin(m),cy+R-R*Math.cos(m));g.rotate(m);g.fillText(ch,0,0);g.restore();a+=(ws[i]+sp)/R})}
+function lastName(e){let n=e.name.replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/,'').trim();const p=n.split(' ');return(p.length>1?p.slice(1).join(' '):n).toUpperCase()}
+// draws one card. e = player entry, or null for the blank practice jersey
+function drawCard(num,e,k){k=k||cv(CWp,CHp);const g=k.getContext('2d');g.clearRect(0,0,CWp,CHp);const K=e?kit(e.team):null;
+  g.save();rr(g,0,0,CWp,CHp,34);g.clip();
+  // frame and backdrop
+  g.fillStyle=e?'#151c27':'#e9e4d6';g.fillRect(0,0,CWp,CHp);
+  const bg=g.createRadialGradient(411,380,40,411,420,560);bg.addColorStop(0,e?'#33465f':'#3b4a5e');bg.addColorStop(1,e?'#0d141e':'#18212d');
+  rr(g,26,26,CWp-52,820,22);g.fillStyle=bg;g.fill();
+  g.save();rr(g,26,26,CWp-52,820,22);g.clip();g.strokeStyle='#ffffff10';g.lineWidth=3;for(let x=46;x<CWp;x+=62){g.beginPath();g.moveTo(x,26);g.lineTo(x,846);g.stroke()}g.restore();
+  if(e){g.lineWidth=8;g.strokeStyle=K.trim;rr(g,26,26,CWp-52,820,22);g.stroke()}
+  // hanger
+  g.strokeStyle='#c9ced6';g.lineWidth=9;g.beginPath();g.moveTo(411,92);g.lineTo(411,58);g.arc(411,46,13,Math.PI/2,-Math.PI*1.1,true);g.stroke();
+  // jersey
+  g.save();g.shadowColor='#000c';g.shadowBlur=36;g.shadowOffsetY=16;jerseyPath(g);g.fillStyle=e?K.body:'#f1f0ec';g.fill();g.restore();
+  g.save();jerseyPath(g);g.clip();
+  if(MESH.naturalWidth){const mw=MESH.naturalWidth*.85,mh=MESH.naturalHeight*.85;
+    g.globalCompositeOperation=e?'overlay':'multiply';g.globalAlpha=e?.75:.9;for(let y=80;y<800;y+=mh)for(let x=60;x<780;x+=mw)g.drawImage(MESH,x,y,mw,mh);
+    if(e){g.globalCompositeOperation='multiply';g.globalAlpha=.35;for(let y=80;y<800;y+=mh)for(let x=60;x<780;x+=mw)g.drawImage(MESH,x,y,mw,mh)}
+    g.globalCompositeOperation='source-over';g.globalAlpha=1}
+  if(e)sleeveStripes(g,K.trim);
+  // soft shading: darker at the sides and under the arms
+  const sh=g.createLinearGradient(73,0,749,0);sh.addColorStop(0,'#0007');sh.addColorStop(.2,'#0000');sh.addColorStop(.8,'#0000');sh.addColorStop(1,'#0007');g.fillStyle=sh;g.fillRect(0,0,CWp,CHp);
+  const hi=g.createLinearGradient(0,96,0,740);hi.addColorStop(0,'#ffffff22');hi.addColorStop(.4,'#0000');hi.addColorStop(1,'#00000040');g.fillStyle=hi;g.fillRect(0,0,CWp,CHp);
+  g.restore();
+  // collar trim
+  g.lineWidth=16;g.lineCap='round';g.strokeStyle=e?K.trim:'#c9c6bd';g.beginPath();g.moveTo(319,100);g.quadraticCurveTo(411,130,503,100);g.stroke();
+  // name and number
+  const ns=String(num);g.textAlign='center';g.textBaseline='alphabetic';
+  if(e){const ln=lastName(e);let size=fitFont(g,ln,NAMEF,74,350);g.fillStyle=K.num;g.lineJoin='round';arcText(g,ln,411,236,900,size)}
+  let size=fitFont(g,ns,NUMF,ns.length>1?360:400,390);const by=e?600:576;g.lineJoin='round';
+  if(e){g.lineWidth=size*.11;g.strokeStyle=K.out;g.strokeText(ns,411,by);g.lineWidth=size*.04;g.strokeStyle='#0006'}
+  else{g.lineWidth=size*.035;g.strokeStyle='#2b313c'}
+  g.fillStyle=e?K.num:'#2b313c';g.fillText(ns,411,by);
+  if(!e){g.strokeText(ns,411,by)}
+  // plate
+  rr(g,26,866,CWp-52,241,22);g.fillStyle=e?'#f4f1e8':'#fbf8ef';g.fill();
+  g.fillStyle='#151c27';g.textAlign='left';
+  if(e){fitFont(g,e.name.toUpperCase(),TF,74,560,800);g.fillText(e.name.toUpperCase(),58,946);
+    g.fillStyle='#46505f';const tn=K.name+(e.teams.length>1?' +'+(e.teams.length-1):'');fitFont(g,tn,UI,30,540,700);g.fillText(tn,58,990);
+    fitFont(g,(e.pos?e.pos+' · ':'')+years(e)+' · '+(e.est?'~':'')+e.games+(e.games==1?' game':' games'),UI,30,540,700);g.fillText((e.pos?e.pos+' · ':'')+years(e)+' · '+(e.est?'~':'')+e.games+(e.games==1?' game':' games'),58,1036);
+    g.font='700 22px '+UI;g.fillStyle='#7a8392';g.fillText('#'+num+' in Who Wore It? Gridiron',58,1080);
+    // points badge
+    const f=finOf(e.pts),bx=CWp-58,bw=158;rr(g,bx-bw,900,bw,150,20);
+    if(f==2){const gr=g.createLinearGradient(bx-bw,900,bx,1050);['#ff7a93','#ffd86b','#7dfca8','#74dcff','#c39bff'].forEach((c,i)=>gr.addColorStop(i/4,c));g.fillStyle=gr}
+    else if(f==1){const gr=g.createLinearGradient(bx-bw,900,bx,1050);gr.addColorStop(0,'#cfd6e6');gr.addColorStop(.5,'#ffffff');gr.addColorStop(1,'#9aa4bb');g.fillStyle=gr}else g.fillStyle=K.body;
+    g.fill();g.lineWidth=5;g.strokeStyle=K.trim;g.stroke();g.textAlign='center';g.fillStyle=f?'#151c27':K.num;
+    g.font='800 82px '+TF;g.fillText(e.pts,bx-bw/2,996);g.font='800 26px '+TF;g.fillText(f?FIN[f].toUpperCase():'PTS',bx-bw/2,1034)}
+  else{g.textAlign='center';g.font='800 40px '+TF;g.fillStyle='#7a8392';g.fillText('WHO WORE',411,926);
+    g.font='92px '+NUMF;g.fillStyle='#151c27';g.fillText('#'+num+'?',411,1030);g.font='700 24px '+UI;g.fillStyle='#7a8392';g.fillText('Name a player to fill it in',411,1078)}
+  g.restore();return k}
+// where the foil shows: strong on the frame and plate, softer on the jersey
+function drawMask(fin){const k=cv(CWp,CHp),g=k.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,CWp,CHp);rr(g,26,26,CWp-52,820,22);g.fillStyle=fin>1?'#777':'#333';g.fill();
+  jerseyPath(g);g.fillStyle=fin>1?'#555':'#1c1c1c';g.fill();rr(g,26,866,CWp-52,241,22);g.fillStyle='#222';g.fill();return k}
+function drawBack(){const k=cv(CWp,CHp),g=k.getContext('2d');rr(g,0,0,CWp,CHp,34);g.clip();g.fillStyle='#14304a';g.fillRect(0,0,CWp,CHp);
+  g.save();g.translate(411,566);g.rotate(-.5);g.fillStyle='#ffffff0c';for(let x=-900;x<900;x+=70)g.fillRect(x,-900,34,1800);g.restore();
+  g.lineWidth=10;g.strokeStyle='#ff7a1a';rr(g,30,30,CWp-60,CHp-60,24);g.stroke();g.lineWidth=3;g.strokeStyle='#ffffff55';g.setLineDash([14,10]);rr(g,50,50,CWp-100,CHp-100,18);g.stroke();g.setLineDash([]);
+  g.textAlign='center';g.fillStyle='#fff';g.font='120px '+NAMEF;g.fillText('WHO',411,470);g.fillText('WORE IT?',411,600);g.font='54px '+NUMF;g.fillStyle='#ffcf4a';g.fillText('GRIDIRON',411,700);return k}
+// the pack wrapper: turf, yard lines and a crimp strip on top
+function drawPack(label){const W=728,H=1168,k=cv(W,H),g=k.getContext('2d');
+  const tf=g.createLinearGradient(0,0,W,H);tf.addColorStop(0,'#2f7a3d');tf.addColorStop(1,'#1d4f28');g.fillStyle=tf;g.fillRect(0,0,W,H);
+  g.fillStyle='#ffffff10';for(let y=0;y<H;y+=46)g.fillRect(0,y,W,23);
+  g.strokeStyle='#ffffffb0';g.lineWidth=8;for(let y=250;y<H-60;y+=150){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();for(const x of[250,478]){g.beginPath();g.moveTo(x-16,y+75);g.lineTo(x+16,y+75);g.stroke()}}
+  g.fillStyle='#ffffff90';g.font='800 46px '+TF;g.textAlign='center';[['1 0',400],['2 0',550],['3 0',700],['4 0',850]].forEach(([t,y])=>{g.fillText(t,90,y+16);g.fillText(t,W-90,y+16)});
+  // crimp strips
+  [[0,164],[H-70,70]].forEach(([y,h])=>{const m=g.createLinearGradient(0,y,0,y+h);m.addColorStop(0,'#d7dde6');m.addColorStop(.5,'#8d97a6');m.addColorStop(1,'#e8edf3');g.fillStyle=m;g.fillRect(0,y,W,h);
+    g.strokeStyle='#0003';g.lineWidth=3;for(let x=0;x<W;x+=14){g.beginPath();g.moveTo(x,y+6);g.lineTo(x,y+h-6);g.stroke()}});
+  g.fillStyle='#1b2b40';g.font='800 50px '+TF;g.fillText('TEAR HERE ▸▸▸',W/2,102);
+  // logo
+  g.save();g.translate(W/2,520);g.rotate(-.06);g.textAlign='center';g.lineJoin='round';g.font='150px '+NAMEF;g.lineWidth=26;g.strokeStyle='#0b111b';g.strokeText('WHO',0,-70);g.strokeText('WORE IT?',0,70);
+  g.fillStyle='#fff';g.fillText('WHO',0,-70);g.fillText('WORE IT?',0,70);g.restore();
+  g.fillStyle='#ff7a1a';rr(g,W/2-230,650,460,96,14);g.fill();g.fillStyle='#2a1100';g.font='68px '+NUMF;g.textAlign='center';g.fillText('GRIDIRON',W/2,724);
+  g.fillStyle='#fff';g.font='800 44px '+TF;g.fillText('5 BLANK JERSEYS',W/2,830);
+  g.fillStyle='#0b111bcc';rr(g,W/2-200,880,400,74,37);g.fill();g.fillStyle='#ffcf4a';g.font='800 40px '+TF;g.fillText(label,W/2,931);
+  return k}
+
+/* ---------- screens ---------- */
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==id));Scene.active=id=='sPack';if(Scene.active)Scene.fit()}
+const ov=(id,on)=>$(id).classList.toggle('on',on);
+const say=t=>{$('phint').textContent=t};
+
+/* ---------- the 3D pack scene ---------- */
+const stage=$('stage'),gl=$('gl');let lastMove=0;
+const Scene={ready:false,active:false,state:'idle',
+  init(){if(this.ready)return true;if(!window.THREE)return false;try{const T=THREE;this.T=T;
+    const r=this.r=new T.WebGLRenderer({canvas:gl,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputColorSpace=T.SRGBColorSpace;
+    this.scene=new T.Scene();this.cam=new T.PerspectiveCamera(32,1,.1,60);
+    const e=cv(512,256),g=e.getContext('2d');g.fillStyle='#5f6a80';g.fillRect(0,0,512,256);
+    [['#fff6dd',256,20,150],['#ff7a1a',60,120,70],['#4dc9ff',440,110,80],['#ffe66d',170,200,50],['#9a7bff',350,210,60],['#6be39a',256,128,40]].forEach(b=>{const s=g.createRadialGradient(b[1],b[2],0,b[1],b[2],b[3]);s.addColorStop(0,b[0]);s.addColorStop(1,'transparent');g.fillStyle=s;g.fillRect(0,0,512,256)});
+    const et=new T.CanvasTexture(e);et.mapping=T.EquirectangularReflectionMapping;et.colorSpace=T.SRGBColorSpace;
+    this.scene.environment=new T.PMREMGenerator(r).fromEquirectangular(et).texture;
+    this.scene.add(new T.AmbientLight(0xffffff,.9));const dl=new T.DirectionalLight(0xfff1d6,1.6);dl.position.set(2,4,6);this.scene.add(dl);
+    this.tex=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+    this.ray=new T.Raycaster();this.anims=[];this.wire();this.ready=true;return true}catch(e){return false}},
+  // items: [{face,fin}]; opts.packArt canvas; opts.showcase skips the pack and lays the cards out face up
+  build(items,opts,onAll){const T=this.T,S3=this.scene;if(this.root){S3.remove(this.root);this.root.traverse(o=>{if(o.material){[].concat(o.material).forEach(m=>{m.map&&m.map!==this.backTex&&m.map.dispose();m.dispose()})}})}
+    const root=this.root=new T.Group();S3.add(root);this.items=items;this.onAll=onAll;this.told=false;
+    this.state='pack';this.p=0;this.dir=1;this.big=null;this.spin=0;this.tilt={x:0,y:0};this.anims=[];
+    const W=1.78,H=2.85,SH=.4,BH=H-SH,pt=this.tex(opts.packArt||cv(8,8));
+    this.foilMat=new T.MeshStandardMaterial({map:pt,metalness:.35,roughness:.4,alphaTest:.5,side:T.DoubleSide});
+    const pack=this.pack=new T.Group();root.add(pack);
+    const side=back=>{const gm=new T.PlaneGeometry(W,BH,20,24),ps=gm.attributes.position,uv=gm.attributes.uv;
+      for(let i=0;i<ps.count;i++){const u=uv.getX(i),v=uv.getY(i);ps.setZ(i,.11*(1-(2*u-1)**6)*(1-(2*v-1)**8)+.004);uv.setY(i,v*BH/H)}
+      gm.computeVertexNormals();const m=new T.Mesh(gm,this.foilMat);m.position.y=-SH/2;if(back)m.rotation.y=Math.PI;return m};
+    pack.add(side(false),side(true));
+    const sg=new T.PlaneGeometry(W,SH,48,1),su=sg.attributes.uv;for(let i=0;i<su.count;i++)su.setY(i,BH/H+su.getY(i)*SH/H);
+    this.stripBase=sg.attributes.position.array.slice();const strip=this.strip=new T.Mesh(sg,this.foilMat);strip.position.y=BH/2;pack.add(strip);this.W=W;
+    const CW=1.5,CH=CW*RATIO,R=CW*34/CWp,sh=new T.Shape();sh.moveTo(-CW/2+R,-CH/2);sh.lineTo(CW/2-R,-CH/2);sh.absarc(CW/2-R,-CH/2+R,R,-Math.PI/2,0);sh.lineTo(CW/2,CH/2-R);sh.absarc(CW/2-R,CH/2-R,R,0,Math.PI/2);
+    sh.lineTo(-CW/2+R,CH/2);sh.absarc(-CW/2+R,CH/2-R,R,Math.PI/2,Math.PI);sh.lineTo(-CW/2,-CH/2+R);sh.absarc(-CW/2+R,-CH/2+R,R,Math.PI,Math.PI*1.5);
+    const geo=new T.ShapeGeometry(sh,10),gp=geo.attributes.position,gu=geo.attributes.uv;for(let i=0;i<gp.count;i++)gu.setXY(i,gp.getX(i)/CW+.5,gp.getY(i)/CH+.5);
+    const body=new T.ExtrudeGeometry(sh,{depth:.022,bevelEnabled:false,curveSegments:10});body.translate(0,0,-.011);
+    this.backTex=this.backTex||this.tex(drawBack());
+    const edge=new T.MeshStandardMaterial({color:0xf4efe2,roughness:.9}),back=new T.MeshStandardMaterial({map:this.backTex,roughness:.55});
+    this.cards=items.map((it,i)=>{const m=new T.Group();m.add(new T.Mesh(body,edge));
+      const f=new T.Mesh(geo,new T.MeshStandardMaterial({map:this.tex(it.face),roughness:.5,metalness:.05}));f.position.z=.012;m.add(f);
+      const b=new T.Mesh(geo,back);b.rotation.y=Math.PI;b.position.z=-.012;m.add(b);
+      m.rotation.y=Math.PI;m.position.set(0,-.2,-.03*i);m.visible=false;m.userData={i,up:false};
+      if(it.fin>0){const foil=new T.Mesh(geo,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{m:{value:this.tex(drawMask(it.fin))},amt:{value:it.fin>1?1.5:1}},
+        vertexShader:'varying vec2 vU;varying vec3 vN;void main(){vU=uv;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader:'uniform sampler2D m;uniform float amt;varying vec2 vU;varying vec3 vN;vec3 h(float x){return clamp(abs(mod(x*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);}void main(){float k=texture2D(m,vU).r;float a=vN.x*2.6+vN.y*2.2;float s=pow(sin((vU.x+vU.y)*16.+a*7.)*.5+.5,2.);vec3 c=h(fract(vU.x*.9+vU.y*.7+a))*(.04+.30*s)*k*amt;float g=pow(max(dot(vN,normalize(vec3(.25,.35,1.))),0.),90.);gl_FragColor=vec4(c+vec3(g*.4*(.35+.65*k)),1.);}'}));
+        foil.position.z=.015;m.add(foil)}
+      root.add(m);return m});
+    this.fit();
+    if(opts.showcase){pack.visible=false;this.cards.forEach(c=>{c.visible=true;c.userData.up=true;c.rotation.y=0});const n=this.cards.length;this.state='cards';this.cam.position.z=this.dRow;this.view();
+      this.cards.forEach((c,i)=>{const q=this.slot(i);c.position.set(q.x,-6,0);setTimeout(()=>this.to(c,'position',{y:q.y},calm?1:500),calm?0:i*90)});say('Tap a jersey to hold it up to the light. Tilt to catch the foil.');return}
+    say('Swipe across the top of the pack to rip it open!')},
+  fit(){if(!this.ready)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;this.r.setSize(w,h,false);const c=this.cam;c.aspect=w/h;const t=Math.tan(c.fov*Math.PI/360);
+    this.tn=t;this.dPack=Math.max(3.5/2/t,2.15/2/(t*c.aspect));const nn=(this.cards||[]).length||5,tl=c.aspect<1.05,cols=tl?Math.ceil(nn/2):nn;this.dRow=Math.max((tl?1.5*RATIO*2.25:3.7)/2/t,(1.62*cols+.3)/2/(t*c.aspect));
+    c.position.set(0,0,['pack','opening','stack'].includes(this.state)?this.dPack:this.dRow);c.updateProjectionMatrix();this.view();
+    const vr=2*t*this.dRow;this.bigS=Math.min(vr*c.aspect*.8/1.5,vr*.8/(1.5*RATIO),2.2)*(this.dRow-1.2)/this.dRow;
+    if(this.cards&&this.state=='cards')this.cards.forEach((k,i)=>{const q=this.slot(i);k.position.x=q.x;k.position.y=q.y})},
+  tall(){return this.cam.aspect<1.05},
+  slot(i){const n=this.cards.length,CH=1.5*RATIO;if(!this.tall())return{x:(i-(n-1)/2)*1.62,y:0};const top=Math.ceil(n/2),r=i<top?0:1,m=r?n-top:top,j=r?i-top:i;return{x:(j-(m-1)/2)*1.62,y:r?-CH*.56:CH*.56}},
+  view(){const z=this.cam.position.z;this.vw=2*this.tn*z*this.cam.aspect;this.vh=2*this.tn*z},
+  zoomTo(z,ms){const c=this.cam,z0=c.position.z;this.anim(ms,k=>{const e=k<.5?2*k*k:1-(-2*k+2)**2/2;c.position.z=z0+(z-z0)*e;this.view()})},
+  curl(p){const a=this.strip.geometry.attributes.position,b=this.stripBase,W=this.W,R=.22,M=2.5,xT=-W/2+p*W;
+    for(let i=0;i<a.count;i++){const x=b[i*3],y=b[i*3+1],d=xT-x;if(d>0){const th=Math.min(d/R,M),ex=Math.max(0,d-R*M);
+      a.setXYZ(i,xT-R*Math.sin(th)-ex*Math.cos(th),y+d*.05,R*(1-Math.cos(th))+ex*Math.sin(th))}else a.setXYZ(i,x,y,0)}
+    a.needsUpdate=true;this.strip.geometry.computeVertexNormals()},
+  anim(ms,fn,done){this.anims.push({t0:performance.now(),ms:calm?1:ms,fn,done})},
+  to(o,prop,target,ms,done){const from={};for(const k in target)from[k]=o[prop][k];this.anim(ms,k=>{const e=1-(1-k)**3;for(const a in target)o[prop][a]=from[a]+(target[a]-from[a])*e},done)},
+  autoRip(){if(this.state!='pack')return;audio();const t0=performance.now();crinkle(.3);const step=()=>{const k=clamp((performance.now()-t0)/(calm?1:500),0,1);if(this.state!='pack')return;this.p=k;this.curl(k);if(k>=.95)this.open();else requestAnimationFrame(step)};step()},
+  open(){if(this.state!='pack')return;this.state='opening';$('bRip').hidden=true;sfx.rip();sfx.deal();const s=this.strip,pk=this.pack,root=this.root,alive=()=>this.root===root;this.spin=0;
+    const v={x:-this.dir*1.2,y:3.2,r:this.dir*5};this.anim(900,()=>{s.position.x+=v.x*.016;s.position.y+=v.y*.016;v.y-=.22;s.rotation.z+=v.r*.016;s.rotation.x+=.1},()=>s.visible=false);
+    let ry=pk.rotation.y%(2*Math.PI);if(ry>Math.PI)ry-=2*Math.PI;if(ry<-Math.PI)ry+=2*Math.PI;pk.rotation.y=ry;this.to(pk,'rotation',{x:0,y:0,z:0},260);
+    const n=this.cards.length,cz=this.cam.position.z,t2=2*this.tn;this.zs=clamp(cz-Math.max(1.5*RATIO/(.76*t2),1.5/(.84*t2*this.cam.aspect)),0,2);this.cards.forEach((c,i)=>{c.visible=true;c.rotation.z=(Math.random()-.5)*.06;setTimeout(()=>alive()&&this.to(c,'position',{y:1.6},320,()=>this.to(c,'position',{x:0,y:.05,z:this.zs+(n-1-i)*.03},380)),calm?0:260+i*110)});
+    setTimeout(()=>alive()&&this.to(pk,'position',{y:-this.vh},500,()=>pk.visible=false),calm?0:520);
+    setTimeout(()=>{if(alive())this.startStack()},calm?60:1250)},
+  startStack(){this.state='stack';this.si=0;this.landed=0;$('bAll').hidden=false;this.reveal(0)},
+  reveal(i){const c=this.cards[i],n=this.cards.length,root=this.root;this.busy=true;c.userData.up=true;sfx.flip();buzz(15);
+    this.to(c,'rotation',{y:0},520,()=>{if(this.root===root)this.busy=false});this.anim(520,k=>c.position.z=this.zs+(n-1-i)*.03+Math.sin(k*Math.PI)*.6);
+    say(i<n-1?'Number '+this.items[i].num+'. Flick it down to see the next jersey.':'Last one, the chase card: number '+this.items[i].num+'! Flick it down.')},
+  flickAway(){if(this.state!='stack'||this.busy)return;const i=this.si,c=this.cards[i],k=this.landed++,n=this.cards.length,root=this.root,d=this.cam.position.z+6;
+    beep(320,0,.07);this.to(c,'position',{x:(k-(n-1)/2)*1.7,y:-d*this.tn+1.3,z:-6},420);this.to(c,'rotation',{x:0,z:(k-2)*.04},420);
+    this.si++;if(this.si<n){this.busy=true;setTimeout(()=>this.root===root&&this.reveal(this.si),calm?0:200)}else{this.busy=true;setTimeout(()=>this.root===root&&this.toRow(),calm?0:460)}},
+  showAll(){if(this.state!='stack')return;this.cards.forEach(c=>{c.userData.up=true;c.rotation.y=0});sfx.flip();this.toRow()},
+  toRow(){$('bAll').hidden=true;this.state='settling';const n=this.cards.length,root=this.root;this.zoomTo(this.dRow,calm?1:650);
+    this.cards.forEach((c,i)=>{const q=this.slot(i);this.to(c,'position',{x:q.x,y:q.y,z:0},650);this.to(c,'rotation',{x:0,y:0,z:0},650)});
+    setTimeout(()=>{if(this.root!==root)return;this.state='cards';say('Five blank jerseys. Tap one to look closer, or start guessing.');this.onAll&&this.onAll()},calm?0:700)},
+  flip(c){c.userData.up=true;sfx.flip();this.to(c,'rotation',{y:0},520);this.anim(520,k=>c.position.z=Math.sin(k*Math.PI)*.9)},
+  pick(c){this.big=c;this.state='inspect';this.to(c,'position',{x:0,y:0,z:1.2},320);this.to(c,'scale',{x:this.bigS,y:this.bigS,z:this.bigS},320);if(this.items[c.userData.i].fin)sfx.shiny(this.items[c.userData.i].fin);say('Move your finger or mouse to tilt it. Tap to put it down.')},
+  drop(){const c=this.big;if(!c)return;this.big=null;this.state='cards';const q=this.slot(c.userData.i);this.to(c,'position',{x:q.x,y:q.y,z:0},300);this.to(c,'scale',{x:1,y:1,z:1},300);this.to(c,'rotation',{x:0,y:0,z:0},300);say('Tap another one to look closer.')},
+  hit(e,list){const r=gl.getBoundingClientRect(),T=this.T;this.ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),this.cam);const h=this.ray.intersectObjects(list,true);let o=h[0]&&h[0].object;while(o&&!list.includes(o))o=o.parent;return o},
+  wire(){let mode=null,sx=0,sy=0,lx=0,p0=0,moved=0,f0=null;
+    gl.onpointerdown=e=>{audio();try{gl.setPointerCapture(e.pointerId)}catch(_){}sx=lx=e.clientX;sy=e.clientY;moved=0;mode=null;
+      if(this.state=='pack'){mode=this.hit(e,[this.strip])?'rip':'turn';p0=this.p;this.spin=0}
+      else if(this.state=='stack'&&!this.busy&&this.hit(e,[this.cards[this.si]])){mode='flick';const c=this.cards[this.si];f0={x:c.position.x,y:c.position.y}}};
+    gl.onpointermove=e=>{lastMove=performance.now();const dx=e.clientX-lx;moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy));
+      if(mode=='rip'&&this.state=='pack'){const d=e.clientX-sx;if(this.p<.03&&Math.abs(d)>6){this.dir=Math.sign(d);this.strip.scale.x=this.dir}
+        this.p=clamp(p0+Math.abs(d)/(this.W/this.vw*gl.clientWidth),0,1);this.curl(this.p);crinkle(Math.abs(dx)/40);if(this.p>.92)this.open()}
+      else if(mode=='turn'&&this.state=='pack'){this.pack.rotation.y+=dx*.012;this.spin=dx*.012}
+      else if(mode=='flick'&&this.state=='stack'&&!this.busy){const c=this.cards[this.si],w=this.vw/gl.clientWidth;c.position.x=f0.x+(e.clientX-sx)*w;c.position.y=f0.y-(e.clientY-sy)*w;c.rotation.z=(e.clientX-sx)*w*.12}
+      if(this.state=='inspect'){const r=stage.getBoundingClientRect();this.tilt={x:clamp((e.clientX-r.left-r.width/2)/(r.width*.4),-1,1),y:clamp((e.clientY-r.top-r.height/2)/(r.height*.4),-1,1)}}
+      lx=e.clientX};
+    gl.onpointerup=gl.onpointercancel=e=>{crinkle(0);const m=mode;mode=null;lastMove=performance.now()-1000;
+      if(this.state=='stack'){if(m=='flick'||moved<=8)this.flickAway();return}
+      if(moved>8)return;
+      if(this.state=='inspect'){this.drop();return}
+      if(this.state=='cards'){const c=this.hit(e,this.cards);if(c){c.userData.up?this.pick(c):this.flip(c)}}};
+    gl.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();this.key()}}},
+  key(){if(this.state=='pack')this.autoRip();else if(this.state=='stack')this.flickAway();else if(this.state=='cards'){if(this.onAll&&$('bGo').hidden==false)$('bGo').click()}else if(this.state=='inspect')this.drop()},
+  tick(t){if(!this.ready||!this.root||!this.active)return;const now=performance.now();
+    const run=this.anims;this.anims=[];for(const a of run){const k=clamp((now-a.t0)/a.ms,0,1);a.fn(k);if(k>=1)a.done&&a.done();else this.anims.push(a)}
+    if(this.state=='pack'){const pk=this.pack;pk.rotation.y+=this.spin;this.spin*=.95;if(!calm){pk.position.y=Math.sin(t/800)*.05;pk.rotation.x=Math.sin(t/1100)*.05;if(Math.abs(this.spin)<.0005&&Math.abs(pk.rotation.y)<.6)pk.rotation.y+=(Math.sin(t/1400)*.28-pk.rotation.y)*.03}}
+    if(this.big&&this.state=='inspect'){let x=this.tilt.x,y=this.tilt.y;if(!calm&&now-lastMove>1500){x=Math.sin(t/900)*.5;y=Math.cos(t/1300)*.35}
+      const c=this.big;c.rotation.y+=(x*.6-c.rotation.y)*.15;c.rotation.x+=(y*.5-c.rotation.x)*.15}
+    this.r.render(this.scene,this.cam)}};
+new ResizeObserver(()=>Scene.fit()).observe(stage);
+(function loop(t){Scene.tick(t||0);requestAnimationFrame(loop)})();
+$('bRip').onclick=()=>Scene.autoRip();$('bAll').onclick=()=>Scene.showAll();
+
+/* ---------- game ---------- */
+// G: {mode:'daily'|'practice', date, nums:[...], res:[{i,pts}|{miss:1}|null], cur, downs}
+let G=null;
+const ready=Promise.all([meshReady,...['400px "Bou College"','74px "College Slab"','800 40px "Barlow Condensed"','700 30px "Atkinson Hyperlegible"'].map(f=>document.fonts.load(f).catch(()=>0))]);
+const BLANK={},blank=n=>BLANK[n]||(BLANK[n]=drawCard(n,null));
+const url=k=>k.toDataURL('image/jpeg',.88);
+
+async function startDaily(){audio();const d=today();let day=S.days[d];
+  if(!day){day=S.days[d]={nums:pickNums(rng('wore-'+d)),res:[null,null,null,null,null]};save()}
+  G={mode:'daily',date:d,nums:day.nums,res:day.res,cur:0,downs:0};
+  if(day.res.every(r=>r))return endPack();
+  if(day.res.some(r=>r)){G.cur=day.res.findIndex(r=>!r);return guessScreen()}
+  openPack()}
+function startPractice(){audio();G={mode:'practice',nums:pickNums(Math.random),res:[null,null,null,null,null],cur:0,downs:0};openPack()}
+async function openPack(){await ready;show('sPack');$('packTitle').textContent=G.mode=='daily'?"Today's pack":'Practice pack';$('bGo').hidden=true;$('bAll').hidden=true;
+  if(!Scene.init()){return guessScreen()}
+  $('bRip').hidden=false;const lab=G.mode=='daily'?niceDate(G.date).toUpperCase():'PRACTICE';
+  Scene.build(G.nums.map(n=>({face:blank(n),fin:0,num:n})),{packArt:drawPack(lab)},()=>{$('bGo').hidden=false;$('bGo').focus()});gl.focus()}
+$('bGo').onclick=()=>{G.cur=G.res.findIndex(r=>!r);if(G.cur<0)G.cur=0;guessScreen()};
+
+/* guessing */
+const gIn=$('gIn'),gList=$('gList');let sugg=[],si=-1;
+function guessScreen(){show('sGuess');G.downs=0;const n=G.nums[G.cur];
+  $('gTitle').textContent=(G.mode=='daily'?'':'Practice · ')+'Card '+(G.cur+1)+' of 5'+(G.cur==4?' · chase card':'');score();
+  $('flip').classList.remove('turn');$('gFront').src=url(blank(n));$('gFront').alt='Blank jersey number '+n;$('gBackCd').className='cd b';
+  $('gLabel').textContent='Who wore #'+n+'?';gIn.value='';gIn.disabled=false;closeList();$('gAsk').hidden=false;$('gNext').hidden=true;
+  gMsg('Name any player who wore #'+n+'. '+D[n].length+' players did, from '+META.from+' to today.');downs();setTimeout(()=>gIn.focus(),50)}
+function score(){const t=G.res.reduce((a,r)=>a+(r&&r.pts||0),0);$('gScore').textContent=t+' pts';return t}
+function downs(){const lbl=['1st down','2nd down','3rd down'];$('downTxt').textContent=G.downs<3?lbl[G.downs]:'Turnover';
+  document.querySelectorAll('.downs i').forEach((x,i)=>x.className=i<G.downs?'used':i==G.downs?'on':'')}
+function gMsg(t,k,sub){const m=$('gMsg');m.textContent=t;m.className=k||'';if(sub){const s=document.createElement('small');s.textContent=sub;m.append(s)}}
+function closeList(){gList.hidden=true;gList.innerHTML='';gIn.setAttribute('aria-expanded','false');sugg=[];si=-1}
+gIn.oninput=()=>{const q=fold(gIn.value);if(q.length<3){closeList();return}
+  const a=[],b=[];for(let i=0;i<NFOLD.length&&a.length<8;i++){const f=NFOLD[i];if(f.startsWith(q))a.push(i);else if(b.length<8&&f.includes(' '+q))b.push(i)}
+  sugg=[...a,...b].slice(0,7);si=-1;gList.innerHTML='';if(sugg.length&&sugg.every(i=>NFOLD[i]==q)){closeList();return}
+  sugg.forEach((i,j)=>{const li=document.createElement('li');li.role='option';li.id='s'+j;const nm=NAMES[i],f=NFOLD[i],p=f.startsWith(q)?0:f.indexOf(' '+q)+1;
+    if(nm.length==f.length&&p>=0){li.append(nm.slice(0,p));const b=document.createElement('b');b.textContent=nm.slice(p,p+q.length);li.append(b,nm.slice(p+q.length))}else li.textContent=nm;
+    li.onpointerdown=e=>{e.preventDefault();gIn.value=nm;closeList();gIn.focus()};gList.append(li)});
+  gList.hidden=!sugg.length;gIn.setAttribute('aria-expanded',sugg.length?'true':'false')};
+gIn.onkeydown=e=>{if(gList.hidden)return;if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();si=(si+(e.key=='ArrowDown'?1:-1)+sugg.length)%sugg.length;
+    [...gList.children].forEach((li,j)=>li.setAttribute('aria-selected',j==si));gIn.setAttribute('aria-activedescendant','s'+si)}
+  else if(e.key=='Enter'&&si>=0){e.preventDefault();gIn.value=NAMES[sugg[si]];closeList()}else if(e.key=='Escape')closeList()};
+gIn.onblur=()=>setTimeout(closeList,150);
+$('gForm').onsubmit=e=>{e.preventDefault();guess()};$('bGuess').onclick=e=>{e.preventDefault();guess()};
+function guess(){if(G.res[G.cur])return;const n=G.nums[G.cur],k=key(gIn.value);closeList();
+  if(!k){gMsg('Type a name first.','bad');return}
+  if(!BYKEY.has(k)){gMsg("We don't have anyone called that.",'bad',"Pick a name from the list as you type. Players from before "+META.from+" aren't in the records.");return}
+  let best=-1;D[n].forEach((e,i)=>{if(NKEY[e[0]]===k&&(best<0||e[6]>D[n][best][6]))best=i});
+  if(best>=0)return win(best);
+  G.downs++;sfx.bad();buzz(60);const f=$('flip');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');downs();
+  const nm=NAMES[BYKEY.get(k)[0]],other=NUMS.filter(m=>D[m].some(e=>NKEY[e[0]]===k)).map(m=>'#'+m);
+  if(G.downs>=3)return miss('Turnover on downs. '+nm+' never wore #'+n+'.');
+  gMsg('Nope. '+nm+' never wore #'+n+'.','bad',other.length?'He wore '+other.join(', ')+'.':'');gIn.select()}
+$('bPunt').onclick=()=>{if(!G.res[G.cur])miss('Punted.')};
+function miss(t){const n=G.nums[G.cur],e=E(n,D[n].length-1);G.res[G.cur]={miss:1};save();sfx.whistle();gIn.disabled=true;
+  gMsg(t+' No points.','bad','One who did: '+e.name+', '+TEAMS[e.team][0]+', '+years(e)+'.');$('gAsk').hidden=true;$('gNext').hidden=false;$('bNext').focus();
+  $('bNext').textContent=G.cur<4?'Next card ▶':'See my pack ▶'}
+function win(i){const n=G.nums[G.cur],e=E(n,i),f=finOf(e.pts);G.res[G.cur]={i,pts:e.pts};
+  const prev=S.jer[n];if(!prev||e.pts>prev.pts)S.jer[n]={i,pts:e.pts};save();
+  $('gBack').src=url(drawCard(n,e));$('gBack').alt=e.name+', #'+n+', '+TEAMS[e.team][0];$('gBackCd').className='cd b fin'+f;
+  $('flip').classList.add('turn');sfx.flip();setTimeout(()=>{sfx.good();if(f)sfx.shiny(f)},300);buzz(20);gIn.disabled=true;score();
+  const cheers=['Deep, deep cut!','Now that is a deep cut.','Nice dig!','Solid pick.','Good call.','Sure, everyone knows him.'];
+  const c=e.pts>=95?cheers[0]:e.pts>=90?cheers[1]:e.pts>=60?cheers[2]:e.pts>=30?cheers[3]:e.pts>=10?cheers[4]:cheers[5];
+  gMsg(c+' +'+e.pts+(f?' · '+FIN[f]+'!':''),'good',e.name+' played '+(e.est?'about ':'')+e.games+(e.games==1?' game':' games')+' in #'+n+'.'+(!prev||e.pts>prev.pts?' Added to your rack.':''));
+  $('gAsk').hidden=true;$('gNext').hidden=false;$('bNext').textContent=G.cur<4?'Next card ▶':'See my pack ▶';$('bNext').focus()}
+$('bNext').onclick=()=>{const nx=G.res.findIndex(r=>!r);if(nx<0)return endPack();G.cur=nx;guessScreen()};
+
+/* results */
+const EMO=r=>!r||r.miss?'⬛':finOf(r.pts)==2?'🌈':finOf(r.pts)==1?'✨':'🏈';
+function shareText(){const t=G.res.reduce((a,r)=>a+(r&&r.pts||0),0);
+  return 'Who Wore It? Gridiron'+(G.mode=='daily'?' · '+niceDate(G.date):' · practice')+'\n'+t+' / 500\n'+G.nums.map((n,i)=>'#'+n+' '+EMO(G.res[i])+(G.res[i]&&!G.res[i].miss?G.res[i].pts:'')).join('  ')+'\n'+location.origin+location.pathname}
+function endPack(){show('sGuess');const t=score();$('endT').textContent=G.mode=='daily'?"Today's pack · "+niceDate(G.date):'Practice pack';
+  $('endTotal').innerHTML=t+' <span>/ 500 points</span>';const w=$('endCards');w.innerHTML='';
+  G.nums.forEach((n,i)=>{const r=G.res[i],d=document.createElement('div');d.className='ec';const e=r&&!r.miss?E(n,r.i):null;
+    const c=document.createElement('div');c.className='cd'+(e?' fin'+finOf(e.pts):'');const im=new Image();im.alt=e?e.name+' #'+n:'Blank #'+n;im.src=url(e?drawCard(n,e):blank(n));c.append(im);
+    const b=document.createElement('b');b.textContent=e?e.pts:'—';const s=document.createElement('small');s.textContent=e?e.name:'#'+n+' · no guess';d.append(c,b,s);w.append(d)});
+  $('shareTxt').textContent=shareText();ov('ovEnd',true);sfx.good();$('endShare').focus()}
+$('endShare').onclick=async()=>{const t=shareText();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(t);$('endShare').textContent='Copied!';setTimeout(()=>$('endShare').textContent='Share',1600)}catch(e){$('endShare').textContent='Select the text above to copy'}};
+$('endHome').onclick=()=>home();$('endBin').onclick=()=>{ov('ovEnd',false);binder()};
+$('endShow').onclick=async()=>{ov('ovEnd',false);await ready;if(!Scene.init())return;show('sPack');$('packTitle').textContent='Your pack';$('bRip').hidden=true;$('bAll').hidden=true;$('bGo').hidden=true;
+  Scene.build(G.nums.map((n,i)=>{const r=G.res[i],e=r&&!r.miss?E(n,r.i):null;return{num:n,face:e?drawCard(n,e):blank(n),fin:e?finOf(e.pts):0}}),{showcase:true})};
+
+/* my jerseys */
+const THUMB={};
+function thumb(n,j){const id=n+':'+j.i;if(!THUMB[id]){const k=drawCard(n,E(n,j.i)),t=cv(330,454);t.getContext('2d').drawImage(k,0,0,330,454);THUMB[id]=t.toDataURL('image/jpeg',.85)}return THUMB[id]}
+async function binder(){await ready;show('sBinder');const got=Object.keys(S.jer).length;$('binTitle').textContent='My jerseys · '+got+' of '+NUMS.length;const g=$('binGrid');g.innerHTML='';
+  NUMS.forEach(n=>{const j=S.jer[n],b=document.createElement('button');b.className='bc';const s=document.createElement('small');
+    if(j){const e=E(n,j.i),c=document.createElement('div');c.className='cd fin'+finOf(e.pts);const im=new Image();im.alt='';im.src=thumb(n,j);c.append(im);s.textContent=e.name;b.append(c,s);
+      b.setAttribute('aria-label','#'+n+', '+e.name+', '+e.pts+' points');b.onclick=()=>cardView(n,e)}
+    else{const d=document.createElement('div');d.className='empty';d.textContent=n;s.textContent='Empty';b.append(d,s);b.disabled=true;b.setAttribute('aria-label','#'+n+', empty')}
+    g.append(b)})}
+function cardView(n,e){const f=$('cvFront');f.innerHTML='';const c=document.createElement('div');c.className='cd fin'+finOf(e.pts);const im=new Image();im.alt=e.name+' #'+n;im.src=url(drawCard(n,e));c.append(im);f.append(c);
+  $('cvTxt').textContent=e.name+' wore #'+n+' for '+e.teams.map(t=>TEAMS[t]?TEAMS[t][0]:t).join(', ')+', '+years(e)+'. '+e.pts+' points.';ov('ovCard',true);$('cvClose').focus()}
+$('cvClose').onclick=()=>ov('ovCard',false);
+
+/* home */
+function home(){['ovEnd','ovCard','ovHow'].forEach(o=>ov(o,false));show('sTitle');const d=S.days[today()];
+  const done=d&&d.res.every(r=>r),started=d&&d.res.some(r=>r);$('bToday').textContent=done?"Today's results":started?"Finish today's pack":"Rip today's pack";
+  $('todayNote').textContent=done?'You scored '+d.res.reduce((a,r)=>a+(r.pts||0),0)+' today. A new pack opens at midnight.':'Same five numbers for everyone today.';
+  $('bBinder').textContent='My jerseys · '+Object.keys(S.jer).length}
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
+$('bToday').onclick=startDaily;$('bPractice').onclick=startPractice;$('bBinder').onclick=binder;
+$('bHow').onclick=()=>{ov('ovHow',true);$('howClose').focus()};$('howClose').onclick=()=>ov('ovHow',false);
+$('howFrom').textContent=META.from;$('howTo').textContent=META.to;
+const snd=()=>$('bSound').textContent='Sound: '+(S.snd?'on':'off');$('bSound').onclick=()=>{S.snd=S.snd?0:1;save();snd();if(!S.snd)crinkle(0)};snd();
+let armed=0;$('bReset').onclick=e=>{if(!armed){armed=1;e.target.textContent='Tap again to erase everything';return}S.jer={};save();armed=0;e.target.textContent='Erase my jerseys';home()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){ov('ovCard',false);ov('ovHow',false)}});
+home();
+window.__t={get G(){return G},S,Scene,drawCard,E,pickNums,rng};
+}
+</script>
+</body>
+</html>
