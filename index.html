@@ -180,7 +180,7 @@ p,li,small,#gMsg,#phint{text-wrap:pretty}
   <p>Practice packs are unlimited and don't count toward the daily score. Both kinds fill your rack of jerseys.</p>
   <h3 style="margin-top:14px">The fine print</h3>
   <p style="font-size:15px;color:var(--dim)">Covers seasons from <span id="howFrom"></span> to <span id="howTo"></span>, since earlier jersey numbers aren't in the free records. Games played come from game-by-game stats, which start in 1999. For the 1996 to 1998 seasons, and for offensive linemen (who rarely show up in the stats), games are estimated at 12 per season and marked with a "~".</p>
-  <p style="font-size:15px;color:var(--dim)">Roster and stats data from <a href="https://github.com/nflverse" target="_blank" rel="noopener">nflverse</a>. Mesh texture by Engin Akyurt on Pexels. Fonts: Bou College by Bou Fonts, College Slab by Matthew Welch and Immature Dawn, Barlow Condensed and Atkinson Hyperlegible. Not affiliated with or endorsed by the NFL or any team.</p>
+  <p style="font-size:15px;color:var(--dim)">Roster and stats data from <a href="https://github.com/nflverse" target="_blank" rel="noopener">nflverse</a>. Jersey mesh texture made with Adobe Firefly. Fonts: Bou College by Bou Fonts, College Slab by Matthew Welch and Immature Dawn, Barlow Condensed and Atkinson Hyperlegible. Not affiliated with or endorsed by the NFL or any team.</p>
   <div class="acts"><button class="btn alt sm" id="bReset">Erase my jerseys</button><button class="btn" id="howClose">Close</button></div></div></div>
 
 <script src="lib/three.min.js"></script>
@@ -237,11 +237,9 @@ const UI='"Atkinson Hyperlegible",Verdana,sans-serif',TF='"Barlow Condensed","Ar
 function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function rr(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 const MESH=new Image();const meshReady=new Promise(r=>{MESH.onload=r;MESH.onerror=r});MESH.src='art/mesh.webp';
-// the mesh photo, mirrored into a seamless tile and scaled down so the holes look like real jersey knit
-const MESH_SCALE=.42;let meshTile=null;
-function meshPat(g){if(!MESH.naturalWidth)return null;if(!meshTile){const w=MESH.naturalWidth,h=MESH.naturalHeight,t=cv(w*2,h*2),x=t.getContext('2d');
-    [[1,1,0,0],[-1,1,2*w,0],[1,-1,0,2*h],[-1,-1,2*w,2*h]].forEach(([sx,sy,tx,ty])=>{x.setTransform(sx,0,0,sy,tx,ty);x.drawImage(MESH,0,0)});meshTile=t}
-  const p=g.createPattern(meshTile,'repeat');p.setTransform(new DOMMatrix([MESH_SCALE,0,0,MESH_SCALE,0,0]));return p}
+// the mesh texture is a seamless tile; scale it so the holes look like real jersey knit
+const MESH_SCALE=.56;
+function meshPat(g){if(!MESH.naturalWidth)return null;const p=g.createPattern(MESH,'repeat');p.setTransform(new DOMMatrix([MESH_SCALE,0,0,MESH_SCALE,0,0]));return p}
 const hex=h=>{h=h.replace('#','');if(h.length==3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
 const lum=h=>{const[r,g,b]=hex(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};

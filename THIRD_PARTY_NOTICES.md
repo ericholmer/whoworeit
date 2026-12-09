@@ -33,9 +33,8 @@ These files are not covered by this repository's MIT License. Each keeps the ter
 - Changes: rosters from 1996 on and weekly player stats were combined, filtered and summarised into games played and rarity points per jersey number. The scripts that do this are in `tools/`.
 
 ## Mesh texture
-- Files: `art/mesh.webp` (cropped, converted to greyscale and evened out)
-- Photo: Engin Akyurt, via Pexels
-- License: Pexels License, https://www.pexels.com/license/ (free to use and modify; the photo may not be sold unaltered or redistributed as a stock photo)
+- Files: `art/mesh.webp` (converted to greyscale and evened out)
+- Made by Eric Holmer with Adobe Firefly. Adobe's terms allow commercial use of Firefly output and Adobe claims no ownership of it.
 
 ## Trademarks
 Team names and colours are used only to state facts about which players wore which numbers. Who Wore It? is not affiliated with or endorsed by the NFL, the NFLPA or any team.

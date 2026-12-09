@@ -14,7 +14,7 @@ Static site, no build step: serve the folder from any web host (GitHub Pages wor
 ## Credits
 
 - Roster and stats data: [nflverse](https://github.com/nflverse)
-- Mesh texture: Engin Akyurt on Pexels
+- Mesh texture: made by Eric Holmer with Adobe Firefly
 - Fonts: Bou College by Bou Fonts (freeware for non-commercial use), College Slab by Matthew Welch and Immature Dawn, Barlow Condensed and Atkinson Hyperlegible (SIL Open Font License)
 - three.js (MIT)
 
