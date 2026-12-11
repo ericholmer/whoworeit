@@ -1,4 +1,4 @@
-# Rebuilding the Gridiron data
+# Rebuilding the Football data
 
 1. Download nflverse files into one working folder:
    - `ros/roster_YYYY.csv` for 1996 to the current season, from the `rosters` release of nflverse/nflverse-data

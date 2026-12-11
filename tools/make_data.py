@@ -11,7 +11,7 @@ for num, ps in d["numbers"].items():
     D[num] = [[ix[p["name"]], fix.get(p["main_team"], p["main_team"]), "/".join(p["teams"]), p["seasons"][0], p["seasons"][-1],
                p["games"], p["points"], p["pos"] or "", 1 if p["games_estimated"] else 0] for p in ps]
 m = d["meta"]
-js = ("// Who Wore It? Gridiron data, built from nflverse rosters and weekly stats (" + str(m["from"]) + "-" + str(m["to"]) + ").\n"
+js = ("// Who Wore It? Football data, built from nflverse rosters and weekly stats (" + str(m["from"]) + "-" + str(m["to"]) + ").\n"
       "// Each answer: [name index, main team, all teams, first season, last season, games, points, position, games estimated]\n"
       "const META=" + json.dumps(m, separators=(",", ":")) + ";\n"
       "const TEAMS=" + json.dumps(teams, separators=(",", ":")) + ";\n"

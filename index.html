@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Who Wore It? Gridiron</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="description" content="Rip a daily pack of blank NFL jerseys and name who wore each number. The deeper the cut, the bigger the score."><meta name="theme-color" content="#0d1520">
+<title>Who Wore It? Football</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="description" content="Rip a daily pack of blank NFL jerseys and name who wore each number. The deeper the cut, the bigger the score."><meta name="theme-color" content="#0d1520">
 <style>
 /* VOICE: Friday-night lights in the equipment room: playful, a little nerdy about football
    IDEA: rip a pack of blank practice jerseys; name a player who wore the number and the jersey takes on his team's colours
@@ -38,8 +38,9 @@ button:focus-visible,input:focus-visible,.cd:focus-visible{outline:3px solid #ff
 .top small{color:var(--dim);font-size:15px}
 /* title */
 #sTitle{align-items:center;justify-content:center;gap:14px;padding:18px 16px 22px;text-align:center;overflow:auto;
-  background:radial-gradient(ellipse 70% 55% at 50% 40%,#0000 0,#0b111bcc 70%,#0b111b 100%),repeating-linear-gradient(90deg,#0000 0 calc(10% - 3px),#ffffff26 calc(10% - 3px) 10%),linear-gradient(#2d6e3a,#1f5029)}
+  background:radial-gradient(ellipse 75% 60% at 50% 42%,#0b111b55 0,#0b111bb3 65%,#0b111bf2 100%),url(art/field.webp) center/cover #1f5029}
 .logo{font-family:"College Slab",serif;font-size:clamp(46px,12vw,92px);line-height:.92;color:#fff;text-shadow:0 4px 0 var(--orange2),0 10px 24px #000c;letter-spacing:.01em}
+.logo em{font-style:normal;display:inline-block;color:var(--orange);text-shadow:0 4px 0 #0b111b,0 10px 24px #000c;transform:rotate(-4deg)}
 .logo small{display:block;font-family:"Bou College",serif;font-size:.42em;letter-spacing:.12em;color:var(--gold);text-shadow:0 3px 0 #0008;margin-top:10px}
 .tag{font-size:18px;max-width:28em;margin:0;text-shadow:0 2px 6px #000}
 .menu{display:flex;flex-direction:column;gap:10px;width:min(100%,340px)}
@@ -128,8 +129,8 @@ p,li,small,#gMsg,#phint{text-wrap:pretty}
 <body>
 
 <section class="scr on" id="sTitle">
-  <h1 class="logo">Who Wore It?<small>Gridiron</small></h1>
-  <p class="tag">Rip a pack of blank jerseys. Name a player who wore each number. The deeper the cut, the bigger the score.</p>
+  <h1 class="logo">Who Wore It <em>Least?</em><small>Football</small></h1>
+  <p class="tag">Rip a pack of blank jerseys. Name a player who wore each number. The fewer games he played in it, the bigger your score.</p>
   <div class="menu">
     <button class="btn" id="bToday">Rip today's pack</button>
     <p id="todayNote"></p>
@@ -180,7 +181,7 @@ p,li,small,#gMsg,#phint{text-wrap:pretty}
   <p>Practice packs are unlimited and don't count toward the daily score. Both kinds fill your rack of jerseys.</p>
   <h3 style="margin-top:14px">The fine print</h3>
   <p style="font-size:15px;color:var(--dim)">Covers seasons from <span id="howFrom"></span> to <span id="howTo"></span>, since earlier jersey numbers aren't in the free records. Games played come from game-by-game stats, which start in 1999. For the 1996 to 1998 seasons, and for offensive linemen (who rarely show up in the stats), games are estimated at 12 per season and marked with a "~".</p>
-  <p style="font-size:15px;color:var(--dim)">Roster and stats data from <a href="https://github.com/nflverse" target="_blank" rel="noopener">nflverse</a>. Jersey mesh texture made with Adobe Firefly. Fonts: Bou College by Bou Fonts, College Slab by Matthew Welch and Immature Dawn, Barlow Condensed and Atkinson Hyperlegible. Not affiliated with or endorsed by the NFL or any team.</p>
+  <p style="font-size:15px;color:var(--dim)">Roster and stats data from <a href="https://github.com/nflverse" target="_blank" rel="noopener">nflverse</a>. Jersey mesh texture made with Adobe Firefly. Field photo by boomheadshot on Pexels. Fonts: Bou College by Bou Fonts, College Slab by Matthew Welch and Immature Dawn, Barlow Condensed and Atkinson Hyperlegible. Not affiliated with or endorsed by the NFL or any team.</p>
   <div class="acts"><button class="btn alt sm" id="bReset">Erase my jerseys</button><button class="btn" id="howClose">Close</button></div></div></div>
 
 <script src="lib/three.min.js"></script>
@@ -299,7 +300,7 @@ function drawCard(num,e,k){k=k||cv(CWp,CHp);const g=k.getContext('2d');g.clearRe
   if(e){fitFont(g,e.name.toUpperCase(),TF,74,560,800);g.fillText(e.name.toUpperCase(),58,946);
     g.fillStyle='#46505f';const tn=K.name+(e.teams.length>1?' +'+(e.teams.length-1):'');fitFont(g,tn,UI,30,540,700);g.fillText(tn,58,990);
     fitFont(g,(e.pos?e.pos+' · ':'')+years(e)+' · '+(e.est?'~':'')+e.games+(e.games==1?' game':' games'),UI,30,540,700);g.fillText((e.pos?e.pos+' · ':'')+years(e)+' · '+(e.est?'~':'')+e.games+(e.games==1?' game':' games'),58,1036);
-    g.font='700 22px '+UI;g.fillStyle='#7a8392';g.fillText('#'+num+' in Who Wore It? Gridiron',58,1080);
+    g.font='700 22px '+UI;g.fillStyle='#7a8392';g.fillText('#'+num+' in Who Wore It? Football',58,1080);
     // points badge
     const f=finOf(e.pts),bx=CWp-58,bw=158;rr(g,bx-bw,900,bw,150,20);
     if(f==2){const gr=g.createLinearGradient(bx-bw,900,bx,1050);['#ff7a93','#ffd86b','#7dfca8','#74dcff','#c39bff'].forEach((c,i)=>gr.addColorStop(i/4,c));g.fillStyle=gr}
@@ -315,7 +316,7 @@ function drawMask(fin){const k=cv(CWp,CHp),g=k.getContext('2d');g.fillStyle='#ff
 function drawBack(){const k=cv(CWp,CHp),g=k.getContext('2d');rr(g,0,0,CWp,CHp,34);g.clip();g.fillStyle='#14304a';g.fillRect(0,0,CWp,CHp);
   g.save();g.translate(411,566);g.rotate(-.5);g.fillStyle='#ffffff0c';for(let x=-900;x<900;x+=70)g.fillRect(x,-900,34,1800);g.restore();
   g.lineWidth=10;g.strokeStyle='#ff7a1a';rr(g,30,30,CWp-60,CHp-60,24);g.stroke();g.lineWidth=3;g.strokeStyle='#ffffff55';g.setLineDash([14,10]);rr(g,50,50,CWp-100,CHp-100,18);g.stroke();g.setLineDash([]);
-  g.textAlign='center';g.fillStyle='#fff';g.font='120px '+NAMEF;g.fillText('WHO',411,470);g.fillText('WORE IT?',411,600);g.font='54px '+NUMF;g.fillStyle='#ffcf4a';g.fillText('GRIDIRON',411,700);return k}
+  g.textAlign='center';g.fillStyle='#fff';g.font='120px '+NAMEF;g.fillText('WHO',411,470);g.fillText('WORE IT?',411,600);g.font='54px '+NUMF;g.fillStyle='#ffcf4a';g.fillText('FOOTBALL',411,700);return k}
 // the pack wrapper: turf, yard lines and a crimp strip on top
 function drawPack(label){const W=728,H=1168,k=cv(W,H),g=k.getContext('2d');
   const tf=g.createLinearGradient(0,0,W,H);tf.addColorStop(0,'#2f7a3d');tf.addColorStop(1,'#1d4f28');g.fillStyle=tf;g.fillRect(0,0,W,H);
@@ -329,7 +330,7 @@ function drawPack(label){const W=728,H=1168,k=cv(W,H),g=k.getContext('2d');
   // logo
   g.save();g.translate(W/2,520);g.rotate(-.06);g.textAlign='center';g.lineJoin='round';g.font='150px '+NAMEF;g.lineWidth=26;g.strokeStyle='#0b111b';g.strokeText('WHO',0,-70);g.strokeText('WORE IT?',0,70);
   g.fillStyle='#fff';g.fillText('WHO',0,-70);g.fillText('WORE IT?',0,70);g.restore();
-  g.fillStyle='#ff7a1a';rr(g,W/2-230,650,460,96,14);g.fill();g.fillStyle='#2a1100';g.font='68px '+NUMF;g.textAlign='center';g.fillText('GRIDIRON',W/2,724);
+  g.fillStyle='#ff7a1a';rr(g,W/2-230,650,460,96,14);g.fill();g.fillStyle='#2a1100';g.font='68px '+NUMF;g.textAlign='center';g.fillText('FOOTBALL',W/2,724);
   g.fillStyle='#fff';g.font='800 44px '+TF;g.fillText('5 BLANK JERSEYS',W/2,830);
   g.fillStyle='#0b111bcc';rr(g,W/2-200,880,400,74,37);g.fill();g.fillStyle='#ffcf4a';g.font='800 40px '+TF;g.fillText(label,W/2,931);
   return k}
@@ -519,7 +520,7 @@ $('bNext').onclick=()=>{const nx=G.res.findIndex(r=>!r);if(nx<0)return endPack()
 /* results */
 const EMO=r=>!r||r.miss?'⬛':finOf(r.pts)==2?'🌈':finOf(r.pts)==1?'✨':'🏈';
 function shareText(){const t=G.res.reduce((a,r)=>a+(r&&r.pts||0),0);
-  return 'Who Wore It? Gridiron'+(G.mode=='daily'?' · '+niceDate(G.date):' · practice')+'\n'+t+' / 500\n'+G.nums.map((n,i)=>'#'+n+' '+EMO(G.res[i])+(G.res[i]&&!G.res[i].miss?G.res[i].pts:'')).join('  ')+'\n'+location.origin+location.pathname}
+  return 'Who Wore It? Football'+(G.mode=='daily'?' · '+niceDate(G.date):' · practice')+'\n'+t+' / 500\n'+G.nums.map((n,i)=>'#'+n+' '+EMO(G.res[i])+(G.res[i]&&!G.res[i].miss?G.res[i].pts:'')).join('  ')+'\n'+location.origin+location.pathname}
 function endPack(){show('sGuess');const t=score();$('endT').textContent=G.mode=='daily'?"Today's pack · "+niceDate(G.date):'Practice pack';
   $('endTotal').innerHTML=t+' <span>/ 500 points</span>';const w=$('endCards');w.innerHTML='';
   G.nums.forEach((n,i)=>{const r=G.res[i],d=document.createElement('div');d.className='ec';const e=r&&!r.miss?E(n,r.i):null;

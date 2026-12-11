@@ -1,4 +1,4 @@
-# Who Wore It? Gridiron
+# Who Wore It? Football
 
 A free daily browser game. Rip a pack of five blank NFL jerseys and name a player who wore each number. Points come from rarity: the fewer games a player played in that number, the more he is worth.
 
@@ -15,6 +15,7 @@ Static site, no build step: serve the folder from any web host (GitHub Pages wor
 
 - Roster and stats data: [nflverse](https://github.com/nflverse)
 - Mesh texture: made by Eric Holmer with Adobe Firefly
+- Title screen field photo: boomheadshot on Pexels
 - Fonts: Bou College by Bou Fonts (freeware for non-commercial use), College Slab by Matthew Welch and Immature Dawn, Barlow Condensed and Atkinson Hyperlegible (SIL Open Font License)
 - three.js (MIT)
 

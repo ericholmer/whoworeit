@@ -1,4 +1,4 @@
-"""Build the Who Wore It? Gridiron answer file from nflverse rosters + weekly stats.
+"""Build the Who Wore It? Football answer file from nflverse rosters + weekly stats.
 Usage: python3 -I build.py <scratch_dir>
 """
 import sys, glob, json, re, unicodedata
