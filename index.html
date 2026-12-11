@@ -130,7 +130,7 @@ p,li,small,#gMsg,#phint{text-wrap:pretty}
 
 <section class="scr on" id="sTitle">
   <h1 class="logo">Who Wore It <em>Least?</em><small>Football</small></h1>
-  <p class="tag">Rip a pack of blank jerseys. Name a player who wore each number. The fewer games he played in it, the bigger your score.</p>
+  <p class="tag">Five jersey numbers daily with one objective: name the NFL player from 1996 to today who wore that number the least.</p>
   <div class="menu">
     <button class="btn" id="bToday">Rip today's pack</button>
     <p id="todayNote"></p>
@@ -549,7 +549,7 @@ $('cvClose').onclick=()=>ov('ovCard',false);
 /* home */
 function home(){['ovEnd','ovCard','ovHow'].forEach(o=>ov(o,false));show('sTitle');const d=S.days[today()];
   const done=d&&d.res.every(r=>r),started=d&&d.res.some(r=>r);$('bToday').textContent=done?"Today's results":started?"Finish today's pack":"Rip today's pack";
-  $('todayNote').textContent=done?'You scored '+d.res.reduce((a,r)=>a+(r.pts||0),0)+' today. A new pack opens at midnight.':'Same five numbers for everyone today.';
+  $('todayNote').textContent=done?'You scored '+d.res.reduce((a,r)=>a+(r.pts||0),0)+' today. A new pack opens at midnight.':'';
   $('bBinder').textContent='My jerseys · '+Object.keys(S.jer).length}
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 $('bToday').onclick=startDaily;$('bPractice').onclick=startPractice;$('bBinder').onclick=binder;
