@@ -40,8 +40,8 @@ button:focus-visible,input:focus-visible,.cd:focus-visible{outline:3px solid #ff
 #sTitle{align-items:center;justify-content:center;gap:14px;padding:18px 16px 22px;text-align:center;overflow:auto;
   background:radial-gradient(ellipse 75% 60% at 50% 42%,#0b111b55 0,#0b111bb3 65%,#0b111bf2 100%),url(art/field.webp) center/cover #1f5029}
 .logo{font-family:"College Slab",serif;font-size:clamp(46px,12vw,92px);line-height:.92;color:#fff;text-shadow:0 4px 0 var(--orange2),0 10px 24px #000c;letter-spacing:.01em}
-.logo em{font-style:normal;display:inline-block;color:var(--orange);text-shadow:0 4px 0 #0b111b,0 10px 24px #000c;transform:rotate(-4deg)}
-.logo small{display:block;font-family:"Bou College",serif;font-size:.42em;letter-spacing:.12em;color:var(--gold);text-shadow:0 3px 0 #0008;margin-top:10px}
+.logo img{display:block;width:min(94vw,640px,calc((100dvh - 330px)*3.07));min-width:min(94vw,300px);height:auto;margin:0 auto;filter:drop-shadow(0 10px 18px #000a)}
+.logo small{display:block;font-family:"Bou College",serif;font-size:clamp(22px,5vw,34px);letter-spacing:.12em;color:var(--gold);text-shadow:0 3px 0 #0008;margin-top:10px}
 .tag{font-size:18px;max-width:28em;margin:0;text-shadow:0 2px 6px #000}
 .menu{display:flex;flex-direction:column;gap:10px;width:min(100%,340px)}
 .menu .btn{width:100%}
@@ -129,7 +129,7 @@ p,li,small,#gMsg,#phint{text-wrap:pretty}
 <body>
 
 <section class="scr on" id="sTitle">
-  <h1 class="logo">Who Wore It <em>Least?</em><small>Football</small></h1>
+  <h1 class="logo"><img src="art/logo.webp" alt="Who Wore It Least?" width="960" height="313"><small>Football</small></h1>
   <p class="tag">Everyone knows Brady wore 12. Can you name a guy who played just two games in it? Five numbers a day: the fewer games he played in that number, the more points he's worth.</p>
   <div class="menu">
     <button class="btn" id="bToday">Rip today's pack</button>

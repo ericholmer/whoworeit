@@ -41,5 +41,9 @@ These files are not covered by this repository's MIT License. Each keeps the ter
 - Photo: boomheadshot, via Pexels (photo 31785123)
 - License: Pexels License, https://www.pexels.com/license/ (free to use and modify; the photo may not be sold unaltered or redistributed as a stock photo)
 
+## Title graphic
+- Files: `art/logo.webp`
+- Made by Eric Holmer. Not covered by the MIT License: all rights reserved.
+
 ## Trademarks
 Team names and colours are used only to state facts about which players wore which numbers. Who Wore It? is not affiliated with or endorsed by the NFL, the NFLPA or any team.
