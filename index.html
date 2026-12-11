@@ -238,6 +238,10 @@ const UI='"Atkinson Hyperlegible",Verdana,sans-serif',TF='"Barlow Condensed","Ar
 function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function rr(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 const MESH=new Image();const meshReady=new Promise(r=>{MESH.onload=r;MESH.onerror=r});MESH.src='art/mesh.webp';
+const LOGO=new Image();const logoReady=new Promise(r=>{LOGO.onload=r;LOGO.onerror=r});LOGO.src='art/logo.webp';
+// the title graphic, centred at (cx,cy) and w wide, with a soft shadow; falls back to lettering if it failed to load
+function drawLogo(g,cx,cy,w){if(LOGO.naturalWidth){const h=w*LOGO.naturalHeight/LOGO.naturalWidth;g.save();g.shadowColor='#000b';g.shadowBlur=w*.04;g.shadowOffsetY=w*.02;g.drawImage(LOGO,cx-w/2,cy-h/2,w,h);g.restore();return}
+  g.save();g.textAlign='center';g.fillStyle='#fff';g.font=(w*.17)+'px '+NAMEF;g.fillText('WHO WORE IT',cx,cy);g.fillStyle='#ff7a1a';g.fillText('LEAST?',cx,cy+w*.17);g.restore()}
 // the mesh texture is a seamless tile; scale it so the holes look like real jersey knit
 const MESH_SCALE=.56;
 function meshPat(g){if(!MESH.naturalWidth)return null;const p=g.createPattern(MESH,'repeat');p.setTransform(new DOMMatrix([MESH_SCALE,0,0,MESH_SCALE,0,0]));return p}
@@ -316,7 +320,7 @@ function drawMask(fin){const k=cv(CWp,CHp),g=k.getContext('2d');g.fillStyle='#ff
 function drawBack(){const k=cv(CWp,CHp),g=k.getContext('2d');rr(g,0,0,CWp,CHp,34);g.clip();g.fillStyle='#14304a';g.fillRect(0,0,CWp,CHp);
   g.save();g.translate(411,566);g.rotate(-.5);g.fillStyle='#ffffff0c';for(let x=-900;x<900;x+=70)g.fillRect(x,-900,34,1800);g.restore();
   g.lineWidth=10;g.strokeStyle='#ff7a1a';rr(g,30,30,CWp-60,CHp-60,24);g.stroke();g.lineWidth=3;g.strokeStyle='#ffffff55';g.setLineDash([14,10]);rr(g,50,50,CWp-100,CHp-100,18);g.stroke();g.setLineDash([]);
-  g.textAlign='center';g.fillStyle='#fff';g.font='120px '+NAMEF;g.fillText('WHO',411,470);g.fillText('WORE IT?',411,600);g.font='54px '+NUMF;g.fillStyle='#ffcf4a';g.fillText('FOOTBALL',411,700);return k}
+  drawLogo(g,411,500,730);g.textAlign='center';g.font='54px '+NUMF;g.fillStyle='#ffcf4a';g.fillText('FOOTBALL',411,720);return k}
 // the pack wrapper: turf, yard lines and a crimp strip on top
 function drawPack(label){const W=728,H=1168,k=cv(W,H),g=k.getContext('2d');
   const tf=g.createLinearGradient(0,0,W,H);tf.addColorStop(0,'#2f7a3d');tf.addColorStop(1,'#1d4f28');g.fillStyle=tf;g.fillRect(0,0,W,H);
@@ -328,11 +332,10 @@ function drawPack(label){const W=728,H=1168,k=cv(W,H),g=k.getContext('2d');
     g.strokeStyle='#0003';g.lineWidth=3;for(let x=0;x<W;x+=14){g.beginPath();g.moveTo(x,y+6);g.lineTo(x,y+h-6);g.stroke()}});
   g.fillStyle='#1b2b40';g.font='800 50px '+TF;g.fillText('TEAR HERE ▸▸▸',W/2,102);
   // logo
-  g.save();g.translate(W/2,520);g.rotate(-.06);g.textAlign='center';g.lineJoin='round';g.font='150px '+NAMEF;g.lineWidth=26;g.strokeStyle='#0b111b';g.strokeText('WHO',0,-70);g.strokeText('WORE IT?',0,70);
-  g.fillStyle='#fff';g.fillText('WHO',0,-70);g.fillText('WORE IT?',0,70);g.restore();
-  g.fillStyle='#ff7a1a';rr(g,W/2-230,650,460,96,14);g.fill();g.fillStyle='#2a1100';g.font='68px '+NUMF;g.textAlign='center';g.fillText('FOOTBALL',W/2,724);
-  g.fillStyle='#fff';g.font='800 44px '+TF;g.fillText('5 BLANK JERSEYS',W/2,830);
-  g.fillStyle='#0b111bcc';rr(g,W/2-200,880,400,74,37);g.fill();g.fillStyle='#ffcf4a';g.font='800 40px '+TF;g.fillText(label,W/2,931);
+  drawLogo(g,W/2,460,690);
+  g.fillStyle='#ff7a1a';rr(g,W/2-230,620,460,96,14);g.fill();g.fillStyle='#2a1100';g.font='68px '+NUMF;g.textAlign='center';g.fillText('FOOTBALL',W/2,694);
+  g.fillStyle='#fff';g.font='800 44px '+TF;g.fillText('5 BLANK JERSEYS',W/2,810);
+  g.fillStyle='#0b111bcc';rr(g,W/2-200,860,400,74,37);g.fill();g.fillStyle='#ffcf4a';g.font='800 40px '+TF;g.fillText(label,W/2,911);
   return k}
 
 /* ---------- screens ---------- */
@@ -453,7 +456,7 @@ $('bRip').onclick=()=>Scene.autoRip();$('bAll').onclick=()=>Scene.showAll();
 /* ---------- game ---------- */
 // G: {mode:'daily'|'practice', date, nums:[...], res:[{i,pts}|{miss:1}|null], cur, downs}
 let G=null;
-const ready=Promise.all([meshReady,...['400px "Bou College"','74px "College Slab"','800 40px "Barlow Condensed"','700 30px "Atkinson Hyperlegible"'].map(f=>document.fonts.load(f).catch(()=>0))]);
+const ready=Promise.all([meshReady,logoReady,...['400px "Bou College"','74px "College Slab"','800 40px "Barlow Condensed"','700 30px "Atkinson Hyperlegible"'].map(f=>document.fonts.load(f).catch(()=>0))]);
 const BLANK={},blank=n=>BLANK[n]||(BLANK[n]=drawCard(n,null));
 const url=k=>k.toDataURL('image/jpeg',.88);
 
